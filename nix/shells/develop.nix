@@ -13,6 +13,7 @@ _: {
       hooks = config.pre-commit.settings.enabledPackages;
       packages = with self'.packages; [
         nodejs # a JavaScript runtime bundled with a package manager.
+        typst # a document markup language compiler and language.
         act # Run your GitHub Actions locally
         git # Distributed version control system
       ];
