@@ -61,24 +61,9 @@ const colorSchema = (() => {
   else return Base16.config;
 })();
 
-const colorsInjection = `#let colors = (
-  "base00": "${colorSchema.base00}",
-  "base01": "${colorSchema.base01}",
-  "base02": "${colorSchema.base02}",
-  "base03": "${colorSchema.base03}",
-  "base04": "${colorSchema.base04}",
-  "base05": "${colorSchema.base05}",
-  "base06": "${colorSchema.base06}",
-  "base07": "${colorSchema.base07}",
-  "base08": "${colorSchema.base08}",
-  "base09": "${colorSchema.base09}",
-  "base0A": "${colorSchema.base0A}",
-  "base0B": "${colorSchema.base0B}",
-  "base0C": "${colorSchema.base0C}",
-  "base0D": "${colorSchema.base0D}",
-  "base0E": "${colorSchema.base0E}",
-  "base0F": "${colorSchema.base0F}",
-);\n` as const;
+const colorsInjection = `#let colors = json(bytes((${
+  new TextEncoder().encode(JSON.stringify(colorSchema))
+})));\n` as const;
 
 const base64 = portrait.split(",", 2)[1];
 const bytes = Uint8Array.from(
@@ -91,69 +76,29 @@ const portraitInjection = `#let portrait(..args) = image(
   format: "jpg", ..args,
 );` as const;
 
-const projectsInjection = `#let projects = (
-  ${Projects.config.map(({ repo, user, desc }) => `(
-    "repo": "${repo}",
-    "user": "${user}",
-    "desc": "${desc}",
-  )`).join(',')}
-);\n` as const;
+const projectsInjection = `#let projects = json(bytes((${
+  new TextEncoder().encode(JSON.stringify(Projects.config))
+})));\n` as const;
 
-const educationInjection = `#let education = (
-  ${Education.config.filter(({ show_on }) => show_on.pdf).map(entry => `(
-    "name": "${entry.name}",
-    "description": "${entry.description}",
-    "location": "${entry.location}",
-    "start_date": datetime(
-      year: ${entry.start_date.getFullYear()},
-      month: ${entry.start_date.getMonth() + 1},
-      day: ${entry.start_date.getDate()},
-    ),
-    "end_date": datetime(
-      year: ${entry.end_date.getFullYear()},
-      month: ${entry.end_date.getMonth() + 1},
-      day: ${entry.end_date.getDate()},
-    ),
-  )`).join(',\n  ')},
-);\n` as const;
+const educationInjection = `#let education = json(bytes((${
+  new TextEncoder().encode(JSON.stringify(Education.config))
+})));\n` as const;
 
-const careerInjection = `#let career = (
-  ${Career.config.filter(({ show_on }) => show_on.pdf).map(entry => `(
-    "name": "${entry.name}",
-    "description": "${entry.description}",
-    "location": "${entry.location}",
-    "start_date": datetime(
-      year: ${entry.start_date.getFullYear()},
-      month: ${entry.start_date.getMonth() + 1}, // In Typst months in dates start at 1 not 0.
-      day: ${entry.start_date.getDate()},
-    ),
-    "end_date": datetime(
-      year: ${entry.end_date.getFullYear()},
-      month: ${entry.end_date.getMonth() + 1}, // In Typst months in dates start at 1 not 0.
-      day: ${entry.end_date.getDate()},
-    ),
-  )`).join(',\n  ')},
-);\n` as const;
+const careerInjection = `#let career = json(bytes((${
+  new TextEncoder().encode(JSON.stringify(Career.config))
+})));\n` as const;
 
-const competenciesInjection = `#let competencies = (
-  "tools": (
-    ${Competencies.config.tools.map(tool => `"${tool}"`).join(",    \n")}
-  ),
-  "skills": (
-    ${Competencies.config.skills.map(skill => `"${skill}"`).join(",    \n")}
-  ),
-  "languages": (
-    ${Competencies.config.languages.map(language => `"${language}"`).join(",    \n")}
-  ),
-);\n` as const;
+const competenciesInjection = `#let competencies = json(bytes((${
+  new TextEncoder().encode(JSON.stringify(Competencies.config))
+})));\n` as const;
 
 const mainFileContent = content
   .replace(/#let\s+portrait.*;\n/gui, portraitInjection)
-  .replace(/#let\s+competencies\s*=\s*\([\s\S]*?\);\s*/gui, competenciesInjection)
-  .replace(/#let\s+colors\s*=\s*\([\s\S]*?\);\s*/gui, colorsInjection)
-  .replace(/#let\s+projects\s*=\s*\([\s\S]*?\);\s*/gui, projectsInjection)
-  .replace(/#let\s+career\s*=\s*\([\s\S]*?\);\s*/gui, careerInjection)
-  .replace(/#let\s+education\s*=\s*\([\s\S]*?\);\s*/gui, educationInjection);
+  .replace(/#let\s+competencies\s*=\s*yaml\("[^"]*"\);\s*/gui, competenciesInjection)
+  .replace(/#let\s+colors\s*=\s*yaml\("[^"]*"\);\s*/gui, colorsInjection)
+  .replace(/#let\s+projects\s*=\s*yaml\("[^"]*"\);\s*/gui, projectsInjection)
+  .replace(/#let\s+career\s*=\s*yaml\("[^"]*"\);\s*/gui, careerInjection)
+  .replace(/#let\s+education\s*=\s*yaml\("[^"]*"\);\s*/gui, educationInjection);
 
 const document = await compiler.pdf({ 
   mainFileContent,

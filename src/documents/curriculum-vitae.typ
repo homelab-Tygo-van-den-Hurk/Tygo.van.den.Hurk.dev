@@ -4,236 +4,20 @@
 #let portrait(..args) = image("../../public/head-shot.jpg", format: "jpg", ..args);
 
 /** The color's we'll be using to make this CV. */
-#let colors = (
-  "base00": "#303446",
-  "base01": "#414559",
-  "base02": "#51576d",
-  "base03": "#737994",
-  "base04": "#a5adce",
-  "base05": "#c6d0f5",
-  "base06": "#f2d5cf",
-  "base07": "#babbf1",
-  "base08": "#e78284",
-  "base09": "#ef9f76",
-  "base0A": "#e5c890",
-  "base0B": "#a6d189",
-  "base0C": "#81c8be",
-  "base0D": "#8caaee",
-  "base0E": "#ca9ee6",
-  "base0F": "#eebebe",
-);
+#let colors = yaml("../../.config/base16.yaml");
+#if colors.at("light", default: none) != none { colors = colors.light }
 
-#let projects = (
-  (
-    repo: "NixOS",
-    user: "Tygo-van-den-Hurk",
-    desc: lorem(50),
-  ),
-  (
-    repo: "QMix",
-    user: "Tygo-van-den-Hurk",
-    desc: lorem(50),
-  ),
-  (
-    repo: "Slyde",
-    user: "Tygo-van-den-Hurk",
-    desc: lorem(50),
-  ),
-);
+/** The projects I've done that I want to show off. */
+#let projects = yaml("../../.config/projects.yaml");
 
-#let education = (
-  (
-    "name": "Masters in Embedded Systems",
-    "description": "Technical University Eindhoven",
-    "location": "Eindhoven, the Netherlands",
-    "start_date": datetime(
-      year: 2026,
-      month: 8,
-      day: 2,
-    ),
-    "end_date": datetime(
-      year: 2026,
-      month: 8,
-      day: 4,
-    ),
-  ),
-  (
-    "name": "Masters in Computer Science",
-    "description": "Technical University Eindhoven",
-    "location": "Eindhoven, the Netherlands",
-    "start_date": datetime(
-      year: 2026,
-      month: 8,
-      day: 2,
-    ),
-    "end_date": datetime(
-      year: 2026,
-      month: 8,
-      day: 4,
-    ),
-  ),
-  (
-    "name": "Bachelor in Computer Science",
-    "description": "Technical University Eindhoven",
-    "location": "Eindhoven, the Netherlands",
-    "start_date": datetime(
-      year: 2021,
-      month: 8,
-      day: 3,
-    ),
-    "end_date": datetime(
-      year: 2026,
-      month: 7,
-      day: 3,
-    ),
-  ),
-  (
-    "name": "High School (VWO)",
-    "description": "Titus Brandsma Lyceum",
-    "location": "Oss, the Netherlands",
-    "start_date": datetime(
-      year: 2015,
-      month: 8,
-      day: 2,
-    ),
-    "end_date": datetime(
-      year: 2021,
-      month: 5,
-      day: 3,
-    ),
-  ),
-  (
-    "name": "Primary School",
-    "description": "Emmaus",
-    "location": "Heesch, the Netherlands",
-    "start_date": datetime(
-      year: 2007,
-      month: 1,
-      day: 3,
-    ),
-    "end_date": datetime(
-      year: 2015,
-      month: 5,
-      day: 2,
-    ),
-  ),
-);
+/** My education and the diplomas I've earned at so far.*/
+#let education = yaml("../../.config/education.yaml");
 
+/** My career and the places I've worked at so far.*/
+#let career = yaml("../../.config/career.yaml");
 
-#let career = (
-  (
-    "name": "Ultra Commerce",
-    "description": "Full-Stack Developer",
-    "location": "Eindhoven, the Netherlands",
-    "start_date": datetime(
-      year: 2025,
-      month: 7,
-      day: 24,
-    ),
-    "end_date": datetime(
-      year: 2026,
-      month: 1,
-      day: 28,
-    ),
-  ),
-  (
-    "name": "Ultra Commerce",
-    "description": "Study Case and Internship",
-    "location": "Eindhoven, the Netherlands",
-    "start_date": datetime(
-      year: 2025,
-      month: 1,
-      day: 24,
-    ),
-    "end_date": datetime(
-      year: 2025,
-      month: 7,
-      day: 24,
-    ),
-  ),
-  (
-    "name": "Areo Team Eindhoven",
-    "description": "Student Team, External Affairs",
-    "location": "Eindhoven, the Netherlands",
-    "start_date": datetime(
-      year: 2023,
-      month: 3,
-      day: 1,
-    ),
-    "end_date": datetime(
-      year: 2024,
-      month: 5,
-      day: 30,
-    ),
-  ),
-  (
-    "name": "Amac",
-    "description": "Junior Sales Associate",
-    "location": "Oss, the Netherlands",
-    "start_date": datetime(
-      year: 2022,
-      month: 5,
-      day: 1,
-    ),
-    "end_date": datetime(
-      year: 2023,
-      month: 3,
-      day: 30,
-    ),
-  ),
-  (
-    "name": "Jumbo",
-    "description": "Cashier, restocker",
-    "location": "Heesch, the Netherlands",
-    "start_date": datetime(
-      year: 2020,
-      month: 1,
-      day: 1,
-    ),
-    "end_date": datetime(
-      year: 2022,
-      month: 4,
-      day: 30,
-    ),
-  ),
-);
-
-#let competencies = (
-  tools: (
-    "Git",
-    "Nix",
-    "Containerization",
-    "Linux",
-    "(RT)OSes",
-    "POSIX shells",
-    "Cloudflare Workers",
-    "ESP32",
-    "Node.js",
-    "Astro",
-    "KiCad",
-  ),
-  skills: (
-    "Embedded Systems",
-    "Real-Time Systems",
-    "Concurrency",
-    "Operating Systems",
-    "CI/CD",
-    "Unit testing",
-    "Documentation",
-    "PCB design",
-    "Functional Programming",
-    "Object Oriented Programming",
-  ),
-  languages: (
-    "Rust",
-    "TypeScript",
-    "Nix",
-    "Shell Script",
-    "Java",
-    "C",
-    "Python",
-  ),
-);
+/** My competencies, skills and the tools I've learned to use.*/
+#let competencies = yaml("../../.config/competencies.yaml");
 
 // END OVERWRITE - ABOVE WILL BE OVERWRITTEN BY ASTRO
 
@@ -313,14 +97,31 @@
         text(instance.location);
         linebreak();
 
-        let s_y = instance.start_date.year();
-        let e_y = instance.end_date.year();
-        let s_m = month_map.at(instance.start_date.month());
-        let e_m = month_map.at(instance.end_date.month());
+        let toDate(input) = if type(input) == datetime { 
+          return input
+        } else if input == none {
+          return datetime.today();
+        } else if type(input) == str {
+          let date = input.split("T").at(0);
+          let segments = date.split("-");
+          return datetime(
+            year: int(segments.at(0)), 
+            month: int(segments.at(1)),
+            day: int(segments.at(2)),
+          );
+        };
 
-        let day_matches = instance.end_date.day() == datetime.today().day();
-        let month_matches = instance.end_date.month() == datetime.today().month();
-        let year_matches = instance.end_date.year() == datetime.today().year();
+        let start_date = toDate(instance.at("start_date", default: none));
+        let end_date = toDate(instance.at("end_date", default: none));
+
+        let s_y = start_date.year();
+        let e_y = end_date.year();
+        let s_m = month_map.at(start_date.month());
+        let e_m = month_map.at(end_date.month());
+
+        let day_matches = end_date.day() == datetime.today().day();
+        let month_matches = end_date.month() == datetime.today().month();
+        let year_matches = end_date.year() == datetime.today().year();
 
         if day_matches and month_matches and year_matches {
           [#s_m #s_y - Present]
@@ -462,7 +263,10 @@
     line();
     grid(
       columns: (1fr,),
-      ..education.enumerate().map(((index, instance)) =>
+      ..education.filter(instance => instance
+        .at("show_on", default:(:))
+        .at("pdf", default: true)
+      ).enumerate().map(((index, instance)) =>
         entry(instance, 
           last: index == education.len() - 1,
           first: index == 0,
@@ -474,13 +278,17 @@
     align(center, h2[Projects]);
     line();
     projects.fold([], (prev, instance) => prev + project(instance));
-
+    
     box(width: 100%, height: .25em);
+    colbreak(weak: true);
     align(center, h2[Experience]);
     line();
     grid(
       columns: (1fr,),
-      ..career.enumerate().map(((index, instance)) =>
+      ..career.filter(instance => instance
+        .at("show_on", default:(:))
+        .at("pdf", default: true)
+      ).enumerate().map(((index, instance)) =>
         entry(instance, 
           last: index == education.len() - 1,
           first: index == 0,
@@ -497,13 +305,13 @@
       let year = today.year();
       let month = month_map.at(today.month());
       let day = if (1, 21, 31).contains(today.day()) {
-        [#today.day()st]
+        [#today.day()#super("s" + "t")]
       } else if (2, 22).contains(today.day()) {
-        [#today.day()nd]
+        [#today.day()#super("n" + "d")]
       } else if (3, 23).contains(today.day()) {
-        [#today.day()rd]
+        [#today.day()#super("r" + "d")]
       } else {
-        [#today.day()th]
+        [#today.day()#super("t" + "h")]
       };
       [
         This document was compiled on the #day of #month. #year. an up to date
