@@ -117,6 +117,7 @@
           "manual"
         ];
         settings = {
+          config.files.extend-exclude = [ "public/fonts/**/font.css" ];
           no-unicode = true;
           hidden = true;
           ignored-words = [
