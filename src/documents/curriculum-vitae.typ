@@ -135,38 +135,42 @@
 
 /** Converts a project to content */
 #let project(instance) = box(width: 100%, inset: 0.5em, {
-  align(center, 
-    text(
-      fill: rgb(colors.base05),
+  let personal = "tygo-van-den-hurk";
+  let homelab = "homelab-tygo-van-den-hurk";
+  let legacy = "legacy-tygo-van-den-hurk";
+  let school = "school-tygo-van-den-hurk";
+
+  let github = "https://github.com";
+  let user = instance.user;
+  let repo = instance.repo;
+  let desc = instance.desc;
+  align(center, {
+    let host = instance.at("host", default: github);
+    let url = host + "/" + user + "/" + repo;
+    link(url, heading(level: 3, text(
+      font: "Old Standard TT",
+      fill: rgb(colors.base0D),
       weight: "bold",
-      heading(level: 3, {
-        metadata(instance.repo);
-        if lower(instance.user) != "tygo-van-den-hurk" { 
-          text(fill: rgb(colors.base0D), link(
-            "https://github.com/" + instance.user,
-            if lower(instance.user) == "tygo-van-den-hurk" {
-              "Personal"
-            } else if lower(instance.user) == "homelab-tygo-van-den-hurk" {
-              "HomeLab"
-            } else if lower(instance.user) == "school-tygo-van-den-hurk" {
-              "School"
-            } else if lower(instance.user) == "legacy-tygo-van-den-hurk" {
-              "Legacy"
-            } else {
-              instance.user
-            }
-          ));
-          [ \/ ];
-        }
-        text( fill: rgb(colors.base0D), link(
-          "https://github.com/" + instance.user + "/" + instance.repo,
-          instance.repo
-        ));
-      },
-    ),
-  ));
-  par(justify: true, instance.desc);
+      if lower(user) == personal {
+        repo
+      } else if lower(user) == homelab {
+        "HomeLab / " + repo
+      } else if lower(instance.user) == school {
+        "School / " + repo
+      } else if lower(instance.user) == legacy {
+        "Legacy / " + repo
+      } else {
+        user + " / " + repo
+      })
+    ));
+  });
+  par(justify: true, desc);
 });
+
+#let about = {
+  
+};
+
 
 /** The left side of the PDF */
 #let aside = box(
@@ -175,6 +179,13 @@
   width: 18em,
   inset: (x: 1em, top: 2.25em),
   {
+    let spacing = box(width: 100%, height: .75em);
+    let section(..args) = {
+      spacing;
+      align(center, h2(..args));
+      line()
+    };
+
     align(center, box(
       clip: true,
       radius: 2.5cm,
@@ -203,51 +214,49 @@
     line();
     upper(align(center, strong[Software Engineer]));
 
-    box(width: 100%, height: 1em);
-    align(center, h2[General Information]);
-    line();
-    grid(
-      columns: (auto, auto),
+    section[About];
+    par(justify: true)[
+      I'm a passionate Engineer who likes to build 
+      things that people actually wanna work with.
+    ];
+
+    section[Contact];
+    grid(columns: (auto, auto),
+      align: (right, left),
       column-gutter: 0.3em,
       row-gutter: 0.7em,
-      align(right, upper[*Location*: ]),
-      align(left, [Eindhoven, NL /*, the Netherlands*/]),
-      align(right, upper[*Site*: ]),
-      align(left, text(fill: rgb(colors.base0D), link(
+      upper[*Location*:],
+      [Eindhoven, NL /*, the Netherlands*/],
+      upper[*Site*: ],
+      text(fill: rgb(colors.base0D), link(
         "https://tygo.van.den.hurk.dev/",
         "tygo.van.den.hurk.dev",
-      ))),
-      align(right, upper[*Linkedin*: ]),
-      align(left, text(fill: rgb(colors.base0D), link(
+      )),
+      upper[*Linkedin*: ],
+      text(fill: rgb(colors.base0D), link(
         "https://redirects.tygo.van.den.hurk.dev/linkedin",
         "Tygo van den Hurk",
-      ))),
-      align(right, upper[*GitHub*: ]),
-      align(left, text(fill: rgb(colors.base0D), link(
+      )),
+      upper[*GitHub*: ],
+      text(fill: rgb(colors.base0D), link(
         "https://redirects.tygo.van.den.hurk.dev/github/personal",
         "Tygo-van-den-Hurk",
-      ))),
+      )),
     );
     
-    box(width: 100%, height: 1em);
-    align(center, h2[Tools]);
-    line();
+    section[Tools];
     par(
       justify: true, 
       competencies.tools.join([*,* ], last: [*,* and ]),
     );
 
-    box(width: 100%, height: 1em);
-    align(center, h2[Programming Languages]);
-    line();
+    section[Languages];
     par(
       justify: true, 
       competencies.languages.join([*,* ], last: [*,* and ]),
     );
 
-    box(width: 100%, height: 1em);
-    align(center, h2[Skills]);
-    line();
+    section[Skills];
     par(
       justify: true, 
       competencies.skills.join([*,* ], last: [*,* and ]),
@@ -255,73 +264,87 @@
   },
 );
 
+// Education section.
+#let education = {
+  align(center, h2[Education]);
+  line();
+  grid(
+    columns: (1fr,),
+    ..education.filter(instance => instance
+      .at("show_on", default:(:))
+      .at("pdf", default: true)
+    ).enumerate().map(((index, instance)) =>
+      entry(instance, 
+        last: index == education.len() - 1,
+        first: index == 0,
+      ),
+    ),
+  );
+};
+
+// Experience section
+#let career = {
+  align(center, h2[Experience]);
+  line();
+  grid(
+    columns: (1fr,),
+    ..career.filter(instance => instance
+      .at("show_on", default:(:))
+      .at("pdf", default: true)
+    ).enumerate().map(((index, instance)) =>
+      entry(instance, 
+        last: index == career.len() - 1,
+        first: index == 0,
+      ),
+    ),
+  );
+};
+
+// Generation notice.
+#let notice = {
+  align(center, h2[Notice]);
+  line();
+  set par(justify:  true);
+  let today = datetime.today();
+  let year = today.year();
+  let month = month_map.at(today.month());
+  let day = if (1, 21, 31).contains(today.day()) {
+    [#today.day()#super("s" + "t")]
+  } else if (2, 22).contains(today.day()) {
+    [#today.day()#super("n" + "d")]
+  } else if (3, 23).contains(today.day()) {
+    [#today.day()#super("r" + "d")]
+  } else {
+    [#today.day()#super("t" + "h")]
+  };
+  [
+    This document was compiled on the #day of #month. #year. an up to date
+    document is compiled weekly. For an updated version visit #text(
+      fill: rgb(colors.base0D), link(
+      "https://tygo.van.den.hurk.dev/curriculum-vitae.pdf",
+      "my website",
+    ));.
+  ];
+};
+
+#let projects = {
+  align(center, h2[Projects]);
+  line();
+  projects.fold([], (prev, instance) => prev + project(instance));
+};
+
 /** The main content of the PDF */
 #let main = box(inset: 1em, columns(2,
   gutter: 1em, 
   {
-    align(center, h2[Education]);
-    line();
-    grid(
-      columns: (1fr,),
-      ..education.filter(instance => instance
-        .at("show_on", default:(:))
-        .at("pdf", default: true)
-      ).enumerate().map(((index, instance)) =>
-        entry(instance, 
-          last: index == education.len() - 1,
-          first: index == 0,
-        ),
-      ),
-    );
-
-    box(width: 100%, height: .25em);
-    align(center, h2[Projects]);
-    line();
-    projects.fold([], (prev, instance) => prev + project(instance));
-    
-    box(width: 100%, height: .25em);
+    let space = box(width: 100%, height: .25em);
+    education;
+    space;
+    projects;
     colbreak(weak: true);
-    align(center, h2[Experience]);
-    line();
-    grid(
-      columns: (1fr,),
-      ..career.filter(instance => instance
-        .at("show_on", default:(:))
-        .at("pdf", default: true)
-      ).enumerate().map(((index, instance)) =>
-        entry(instance, 
-          last: index == education.len() - 1,
-          first: index == 0,
-        ),
-      ),
-    );
-
-    box(width: 100%, height: .25em);
-    align(center, h2[Notice]);
-    line();
-    {
-      set par(justify:  true);
-      let today = datetime.today();
-      let year = today.year();
-      let month = month_map.at(today.month());
-      let day = if (1, 21, 31).contains(today.day()) {
-        [#today.day()#super("s" + "t")]
-      } else if (2, 22).contains(today.day()) {
-        [#today.day()#super("n" + "d")]
-      } else if (3, 23).contains(today.day()) {
-        [#today.day()#super("r" + "d")]
-      } else {
-        [#today.day()#super("t" + "h")]
-      };
-      [
-        This document was compiled on the #day of #month. #year. an up to date
-        document is compiled weekly. For an updated version visit #text(
-          fill: rgb(colors.base0D), link(
-          "https://tygo.van.den.hurk.dev/curriculum-vitae.pdf",
-          "my website",
-        ));.
-      ]
-    }
+    career;
+    space;
+    notice;
   },
 ));
 
@@ -335,8 +358,8 @@
 // Renders the next page in the base16 colors for inspection.
 #if false {
   pagebreak(weak: false);
-  let rectangle(..args) = box(..args, width: 100%, height: 25%);
-  let txt = {
+  let example(..args) = box(..args, width: 100%, height: 25%, {
+    [#args.at("fill", default: none)];
     {
       set text(font: "Old Standard TT");
       linebreak();
@@ -372,25 +395,25 @@
       linebreak();
       strong(emph[Libertinus Serif]);
     };
-  };
+  });
 
   grid(
     columns: 4, rows: 4,
-    rectangle(fill: rgb(colors.base00), txt),
-    rectangle(fill: rgb(colors.base01), txt),
-    rectangle(fill: rgb(colors.base02), txt),
-    rectangle(fill: rgb(colors.base03), txt),
-    rectangle(fill: rgb(colors.base04), txt),
-    rectangle(fill: rgb(colors.base05), txt),
-    rectangle(fill: rgb(colors.base06), txt),
-    rectangle(fill: rgb(colors.base07), txt),
-    rectangle(fill: rgb(colors.base08), txt),
-    rectangle(fill: rgb(colors.base09), txt),
-    rectangle(fill: rgb(colors.base0A), txt),
-    rectangle(fill: rgb(colors.base0B), txt),
-    rectangle(fill: rgb(colors.base0C), txt),
-    rectangle(fill: rgb(colors.base0D), txt),
-    rectangle(fill: rgb(colors.base0E), txt),
-    rectangle(fill: rgb(colors.base0F), txt),
+    example(fill: rgb(colors.base00)),
+    example(fill: rgb(colors.base01)),
+    example(fill: rgb(colors.base02)),
+    example(fill: rgb(colors.base03)),
+    example(fill: rgb(colors.base04)),
+    example(fill: rgb(colors.base05)),
+    example(fill: rgb(colors.base06)),
+    example(fill: rgb(colors.base07)),
+    example(fill: rgb(colors.base08)),
+    example(fill: rgb(colors.base09)),
+    example(fill: rgb(colors.base0A)),
+    example(fill: rgb(colors.base0B)),
+    example(fill: rgb(colors.base0C)),
+    example(fill: rgb(colors.base0D)),
+    example(fill: rgb(colors.base0E)),
+    example(fill: rgb(colors.base0F)),
   )
 }
